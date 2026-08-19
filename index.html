@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Student Mental Health AI — Wellbeing Score Prediction</title>
+<meta name="description" content="Machine-learning powered student wellbeing score prediction." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header class="site-header">
+  <div class="container header-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26">
+          <path d="M4 18c3-1 4-9 7-9s3 14 6 14 3-16 6-16 3 9 5 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <p class="brand-title">Student Mental Health AI</p>
+        <p class="brand-subtitle">AI-powered student wellbeing score prediction</p>
+      </div>
+    </div>
+    <div class="model-status" id="modelStatus">
+      <span class="status-dot"></span>
+      <span>Model Online</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <p class="eyebrow">Machine learning · Student wellbeing</p>
+      <h1>Understand your student<br>wellbeing score.</h1>
+      <p class="hero-lede">
+        This tool uses a machine-learning model trained on student lifestyle, academic, stress, sleep,
+        physical activity, and digital-usage data to generate a predicted wellbeing score.
+      </p>
+      <button class="btn btn-primary" id="startAssessmentBtn">
+        Start assessment
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <svg class="hero-wave" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 70 C 80 20, 140 20, 190 70 S 300 120, 350 70 S 460 20, 510 70 S 620 120, 670 70 S 780 20, 830 70 S 940 120, 1000 70" fill="none" stroke="currentColor" stroke-width="2"/>
+    </svg>
+  </section>
+
+  <!-- ===================== ASSESSMENT FORM ===================== -->
+  <section class="assessment" id="assessment">
+    <div class="container">
+      <div class="section-heading">
+        <p class="section-eyebrow">01 — Assessment</p>
+        <h2>Tell us about the student</h2>
+      </div>
+
+      <form class="form-card" id="predictionForm" novalidate>
+
+        <fieldset class="form-section">
+          <legend><span class="legend-icon">👤</span> Student profile</legend>
+          <div class="form-grid form-grid-3">
+            <div class="field">
+              <label for="age">Age</label>
+              <input type="number" id="age" name="Age" min="10" max="100" step="1" required placeholder="e.g. 21">
+              <p class="field-error" id="err-age"></p>
+            </div>
+            <div class="field">
+              <label for="gender">Gender</label>
+              <select id="gender" name="Gender" required>
+                <option value="" disabled selected>Select gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="academicLevel">Academic level</label>
+              <select id="academicLevel" name="Academic_Level" required>
+                <option value="" disabled selected>Select level</option>
+                <option value="High School">High school</option>
+                <option value="Undergraduate">Undergraduate</option>
+                <option value="Graduate">Graduate</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend><span class="legend-icon">📱</span> Digital habits</legend>
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label for="platform">Most used platform</label>
+              <select id="platform" name="Most_Used_Platform" required>
+                <option value="" disabled selected>Select platform</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Facebook">Facebook</option>
+                <option value="LinkedIn">LinkedIn</option>
+                <option value="YouTube">YouTube</option>
+                <option value="TikTok">TikTok</option>
+                <option value="Snapchat">Snapchat</option>
+                <option value="Twitter">Twitter</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="purpose">Purpose of use</label>
+              <select id="purpose" name="Purpose_Of_Use" required>
+                <option value="" disabled selected>Select purpose</option>
+                <option value="Education">Education</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Networking">Networking</option>
+                <option value="Communication">Communication</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <div class="field-label-row">
+                <label for="usageHours">Average daily usage</label>
+                <output for="usageHours" id="usageHoursOut">2.0 hrs</output>
+              </div>
+              <input type="range" id="usageHours" name="Avg_Daily_Usage_Hours" min="0" max="16" step="0.5" value="2">
+            </div>
+            <div class="field">
+              <label for="dailyUnlocks">Daily unlocks</label>
+              <input type="number" id="dailyUnlocks" name="Daily_Unlocks" min="0" max="500" step="1" required placeholder="e.g. 60">
+              <p class="field-error" id="err-dailyUnlocks"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend><span class="legend-icon">📚</span> Academic &amp; lifestyle</legend>
+          <div class="form-grid form-grid-3">
+            <div class="field">
+              <div class="field-label-row">
+                <label for="studyHours">Study hours / day</label>
+                <output for="studyHours" id="studyHoursOut">7.0 hrs</output>
+              </div>
+              <input type="range" id="studyHours" name="Study_Hours" min="0" max="16" step="0.5" value="7">
+            </div>
+            <div class="field">
+              <div class="field-label-row">
+                <label for="activityHours">Physical activity / day</label>
+                <output for="activityHours" id="activityHoursOut">2.5 hrs</output>
+              </div>
+              <input type="range" id="activityHours" name="Physical_Activity_Hours" min="0" max="10" step="0.5" value="2.5">
+            </div>
+            <div class="field">
+              <div class="field-label-row">
+                <label for="sleepHours">Sleep / night</label>
+                <output for="sleepHours" id="sleepHoursOut">8.0 hrs</output>
+              </div>
+              <input type="range" id="sleepHours" name="Sleep_Hours_Per_Night" min="0" max="14" step="0.5" value="8">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend><span class="legend-icon">🧠</span> Stress</legend>
+          <div class="stress-select" id="stressSelect" role="radiogroup" aria-label="Stress level">
+            <button type="button" class="stress-option" data-value="Low" role="radio" aria-checked="false">Low</button>
+            <button type="button" class="stress-option" data-value="Medium" role="radio" aria-checked="false">Medium</button>
+            <button type="button" class="stress-option" data-value="High" role="radio" aria-checked="false">High</button>
+            <button type="button" class="stress-option" data-value="Very High" role="radio" aria-checked="false">Very High</button>
+          </div>
+          <input type="hidden" id="stressLevel" name="Stress_Level" required>
+          <p class="field-error" id="err-stressLevel"></p>
+        </fieldset>
+
+        <div class="form-footer">
+          <p class="disclaimer-inline">
+            <strong>Important:</strong> This prediction is generated by a machine-learning model for
+            educational and demonstration purposes. It is not a medical diagnosis or a substitute for
+            professional mental-health advice.
+          </p>
+          <button type="submit" class="btn btn-primary btn-large" id="predictBtn">
+            <span id="predictBtnText">Predict wellbeing score</span>
+            <span class="spinner" id="predictSpinner" hidden></span>
+          </button>
+        </div>
+
+        <p class="api-error" id="apiError" role="alert" hidden></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== RESULT ===================== -->
+  <section class="result-section" id="resultSection" hidden>
+    <div class="container">
+      <div class="section-heading">
+        <p class="section-eyebrow">02 — Result</p>
+        <h2>Predicted wellbeing score</h2>
+      </div>
+
+      <div class="result-card">
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 220 220" class="gauge" aria-hidden="true">
+            <circle cx="110" cy="110" r="94" class="gauge-track"/>
+            <circle cx="110" cy="110" r="94" class="gauge-fill" id="gaugeFill"/>
+          </svg>
+          <div class="gauge-center">
+            <span class="gauge-score" id="gaugeScore">0.0</span>
+            <span class="gauge-max">/ 10</span>
+            <span class="gauge-percent" id="gaugePercent">0%</span>
+          </div>
+        </div>
+        <div class="result-meta">
+          <p class="result-label">Model score</p>
+          <p class="result-note" id="resultInterpretation">—</p>
+          <p class="result-caption">Based on the submitted profile · not a medical probability</p>
+        </div>
+      </div>
+
+      <!-- Score interpretation -->
+      <div class="score-ranges" id="scoreRanges">
+        <div class="range-item" data-range="low">
+          <span class="range-band">0–3.99</span>
+          <span class="range-desc">Lower predicted score</span>
+        </div>
+        <div class="range-item" data-range="mid">
+          <span class="range-band">4–5.99</span>
+          <span class="range-desc">Moderate predicted score</span>
+        </div>
+        <div class="range-item" data-range="high">
+          <span class="range-band">6–7.99</span>
+          <span class="range-desc">Moderate-to-higher score</span>
+        </div>
+        <div class="range-item" data-range="top">
+          <span class="range-band">8–10</span>
+          <span class="range-desc">Higher predicted score</span>
+        </div>
+      </div>
+      <p class="ranges-caption">These bands are general interpretations of the model's numeric output, not clinical categories.</p>
+    </div>
+  </section>
+
+  <!-- ===================== DATA OVERVIEW ===================== -->
+  <section class="overview-section" id="overviewSection" hidden>
+    <div class="container">
+      <div class="section-heading">
+        <p class="section-eyebrow">03 — Overview</p>
+        <h2>Student data overview</h2>
+      </div>
+
+      <!-- Metric cards -->
+      <div class="metric-grid" id="metricGrid"></div>
+
+      <div class="chart-grid">
+        <div class="chart-card">
+          <h3>Lifestyle comparison</h3>
+          <p class="chart-sub">Study, sleep, activity &amp; usage hours</p>
+          <canvas id="lifestyleChart" height="220"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Digital usage</h3>
+          <p class="chart-sub">Usage hours &amp; daily unlocks</p>
+          <canvas id="usageChart" height="220"></canvas>
+        </div>
+      </div>
+
+      <div class="profile-card">
+        <h3>Academic profile</h3>
+        <div class="badge-row" id="profileBadges"></div>
+      </div>
+
+      <div class="stress-scale-card">
+        <h3>Stress level</h3>
+        <div class="stress-scale" id="stressScale">
+          <div class="stress-scale-track"></div>
+          <div class="stress-scale-labels">
+            <span data-value="Low">Low</span>
+            <span data-value="Medium">Medium</span>
+            <span data-value="High">High</span>
+            <span data-value="Very High">Very High</span>
+          </div>
+          <div class="stress-scale-marker" id="stressMarker"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== INSIGHTS ===================== -->
+  <section class="insights-section" id="insightsSection" hidden>
+    <div class="container">
+      <div class="section-heading">
+        <p class="section-eyebrow">04 — Insights</p>
+        <h2>What stands out</h2>
+      </div>
+      <div class="insights-grid" id="insightsGrid"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>Student Mental Health AI — a machine-learning demo project.</p>
+    <p class="footer-disclaimer">
+      Predictions are generated for educational and demonstration purposes only and are not a medical
+      diagnosis or substitute for professional mental-health advice.
+    </p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

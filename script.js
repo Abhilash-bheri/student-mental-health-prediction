@@ -1,7 +1,7 @@
 /* =========================================================
    CONFIG
 ========================================================= */
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://student-mental-health-prediction-q4oa.onrender.com";
 const GAUGE_CIRCUMFERENCE = 2 * Math.PI * 94; // r = 94, matches style.css
 
 /* =========================================================
